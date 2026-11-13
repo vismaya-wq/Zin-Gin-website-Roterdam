@@ -13,7 +13,17 @@ function Sheet({ page }: { page: BookPage }) {
         <p>{page.kicker}</p>
         <h2>{page.title}</h2>
       </header>
-      {page.image && <img className="sheet__photo" src={mediaSrc(page.image, 800)} alt="" />}
+      {page.image && (
+        <img
+          className="sheet__photo"
+          src={mediaSrc(page.image, 520)}
+          alt=""
+          width={520}
+          height={112}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       {page.groups.map((group) => (
         <section key={group.id}>
           <h3>{group.label}</h3>
@@ -49,8 +59,12 @@ function Blank() {
   );
 }
 
-export default function MenuBook() {
-  const [pages, setPages] = useState<BookPage[] | null>(null);
+type MenuBookProps = {
+  initialPages?: BookPage[];
+};
+
+export default function MenuBook({ initialPages }: MenuBookProps) {
+  const [pages, setPages] = useState<BookPage[] | null>(initialPages?.length ? initialPages : null);
   const [error, setError] = useState('');
   const [cursor, setCursor] = useState(0);
   const [wide, setWide] = useState(true);
@@ -62,13 +76,14 @@ export default function MenuBook() {
   const touchX = useRef(0);
 
   useEffect(() => {
+    if (initialPages?.length) return;
     const ac = new AbortController();
     fetch('/api/menu', { signal: ac.signal })
       .then((response) => response.json())
       .then((data) => setPages(data.pages ?? []))
       .catch(() => setError('The menu could not be opened. Refresh and try again.'));
     return () => ac.abort();
-  }, []);
+  }, [initialPages]);
 
   useEffect(() => {
     const desk = window.matchMedia('(min-width: 860px)');
@@ -101,7 +116,7 @@ export default function MenuBook() {
     if (turning || !list.length) return;
     const next = cursor + direction * step;
     if (next < 0 || next >= list.length) return;
-    if (reduced) {
+    if (reduced || !wide) {
       setCursor(next);
       return;
     }

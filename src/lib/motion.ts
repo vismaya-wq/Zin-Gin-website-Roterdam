@@ -275,8 +275,18 @@ function initNav() {
   window.addEventListener('scroll', update, { passive: true });
 }
 
+const LIGHT_MOTION_PAGES = new Set(['menu', 'reserve', 'contact', 'gallery', 'story']);
+
 export function initMotion() {
+  const page = document.body.dataset.page ?? '';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (LIGHT_MOTION_PAGES.has(page)) {
+    document.documentElement.classList.remove('js-motion');
+    initNav();
+    return;
+  }
+
   initSmoothScroll(reduced);
   initNav();
   if (reduced) {

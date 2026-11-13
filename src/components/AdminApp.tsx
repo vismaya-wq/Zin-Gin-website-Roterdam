@@ -183,11 +183,11 @@ export default function AdminApp({
                 <span>All requests</span>
               </div>
             </div>
-            <div className="filters" role="tablist" aria-label="Reservation view">
+            <div className="filters filters--scroll" role="tablist" aria-label="Reservation view">
               <button type="button" className={bookingView === 'list' ? 'is-on' : ''} onClick={() => setBookingView('list')}>List view</button>
               <button type="button" className={bookingView === 'calendar' ? 'is-on' : ''} onClick={() => setBookingView('calendar')}>Calendar view</button>
             </div>
-            <div className="filters" role="tablist" aria-label="Filter reservations">
+            <div className="filters filters--scroll" role="tablist" aria-label="Filter reservations">
               {(
                 [
                   ['pending', 'Pending'],

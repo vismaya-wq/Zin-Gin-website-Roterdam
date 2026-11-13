@@ -28,7 +28,7 @@ const loop = [...posts, ...posts];
       {
         loop.map((post) => (
           <a href={SITE.instagram} target="_blank" rel="noopener">
-            <img src={photo(post.image, 700)} alt={post.alt} />
+            <img src={photo(post.image, 480)} alt={post.alt} width={320} height={400} loading="lazy" decoding="async" />
           </a>
         ))
       }

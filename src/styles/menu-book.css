@@ -270,6 +270,14 @@
   align-items: center;
   gap: 1rem;
   margin-top: 1rem;
+  position: sticky;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  padding: 0.65rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(251, 248, 241, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(4, 57, 59, 0.12);
 }
 
 .book-nav button {

@@ -36,8 +36,16 @@ const fullTitle = page === 'home' ? `Zin & Gin · Vegetarian Indian Restaurant &
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700&display=swap"
+      />
+    </noscript>
     <script is:inline>
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.remove('js-motion');
@@ -62,7 +70,7 @@ const fullTitle = page === 'home' ? `Zin & Gin · Vegetarian Indian Restaurant &
     />
   </head>
   <body data-page={page}>
-    <Preloader />
+    {page === 'home' ? <Preloader /> : null}
     <a class="skip-link" href="#main">Skip to content</a>
     <Navbar tone={navTone} current={page} />
     <div class="page-shell">
@@ -72,7 +80,7 @@ const fullTitle = page === 'home' ? `Zin & Gin · Vegetarian Indian Restaurant &
       </main>
       <Footer />
     </div>
-    <FloatingFoodCTA client:load />
+    <FloatingFoodCTA client:idle />
 
     <script>
       import { initMotion } from '../lib/motion';

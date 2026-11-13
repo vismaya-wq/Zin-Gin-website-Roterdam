@@ -182,26 +182,45 @@
   display: flex;
   gap: 0.45rem;
   flex-wrap: wrap;
+  align-items: center;
   margin-bottom: 1rem;
 }
+.filters--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.35rem;
+  margin-inline: -0.15rem;
+  padding-inline: 0.15rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filters--scroll::-webkit-scrollbar {
+  display: none;
+}
 .filters button {
-  min-height: 40px;
-  padding: 0 0.9rem;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 1rem;
   border: 0;
   border-radius: 999px;
   background: var(--white);
   box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.14);
   color: var(--petrol);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: capitalize;
   cursor: pointer;
+  transition: background 0.3s var(--ease-out), color 0.3s, box-shadow 0.3s;
+}
+.filters button:hover {
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.28);
 }
 .filters button.is-on {
   background: var(--petrol);
   color: var(--ivory);
-  box-shadow: none;
+  box-shadow: 0 6px 18px rgba(4, 57, 59, 0.16);
 }
 
 .desk__list {
@@ -679,19 +698,66 @@
     grid-template-columns: 1fr;
   }
   .desk__side {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     min-height: auto;
     grid-template-rows: auto auto auto;
-    gap: 1rem;
+    gap: 0.85rem;
+    padding: 0.85rem 0.9rem 0.75rem;
+    border-bottom: 1px solid rgba(243, 235, 221, 0.12);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  }
+  .desk__brand strong {
+    font-size: 1.35rem;
+  }
+  .desk__brand span {
+    font-size: 0.6rem;
   }
   .desk__nav {
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    overscroll-behavior-x: contain;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-  .desk__nav button {
+  .desk__nav::-webkit-scrollbar {
+    display: none;
+  }
+  .desk__nav button,
+  .desk__nav a {
+    flex: 0 0 auto;
+    min-height: 44px;
     white-space: nowrap;
+    padding-inline: 0.95rem;
+    border-radius: 999px;
+  }
+  .desk__user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .desk__user p {
+    display: none;
+  }
+  .desk__user button {
+    width: auto;
+    min-height: 40px;
+    padding-inline: 1rem;
+    margin-left: auto;
+  }
+  .desk__content {
+    padding-top: 0.75rem;
+  }
+  .filters,
+  .filters--scroll {
+    flex-wrap: nowrap;
   }
   .booking__grid {
     grid-template-columns: 1fr 1fr;

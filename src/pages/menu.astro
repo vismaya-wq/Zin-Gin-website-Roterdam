@@ -1,6 +1,11 @@
 ---
+export const prerender = false;
+
 import Layout from '../layouts/Layout.astro';
 import MenuBook from '../components/MenuBook.tsx';
+import { loadPublicMenuPages } from '../server/public-menu';
+
+const initialPages = await loadPublicMenuPages();
 ---
 
 <Layout
@@ -9,5 +14,5 @@ import MenuBook from '../components/MenuBook.tsx';
   navTone="dark"
   description="The Zin & Gin menu book — vegetarian Indian dishes in Rotterdam. Browse here, then order on the restaurant system."
 >
-  <MenuBook client:load />
+  <MenuBook client:idle initialPages={initialPages} />
 </Layout>
