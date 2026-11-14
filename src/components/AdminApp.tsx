@@ -29,9 +29,15 @@ function todayISO() {
 const ALL_SLOTS = [...BREAKFAST_SLOTS, ...DINNER_SLOTS];
 
 const TABS = {
-  bookings: { label: 'Reservations', lead: 'Review requests, confirm tables, and leave internal notes.' },
+  bookings: {
+    label: 'Reservations',
+    lead: 'Switch between list and calendar. Tap a guest name for full details, phone, and notes.',
+  },
   events: { label: 'Events', lead: 'Manage upcoming events on the homepage.' },
-  menu: { label: 'Menu', lead: 'Update dishes, prices and dietary tags.' },
+  menu: {
+    label: 'Menu',
+    lead: 'Edit dishes one by one, or bulk import and export with CSV. Download a print-ready A5 PDF from here.',
+  },
   gallery: { label: 'Gallery', lead: 'Upload photos and captions for the gallery page.' },
 } as const;
 
@@ -40,11 +46,31 @@ const seatName = (id: string) => SEATING_PREFERENCES.find((item) => item.id === 
 async function api(path: string, init?: RequestInit) {
   const response = await fetch(path, {
     ...init,
+    credentials: 'same-origin',
     headers: { ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...init?.headers },
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
+}
+
+async function downloadAdminFile(path: string, name: string) {
+  const response = await fetch(path, { credentials: 'same-origin' });
+  const type = response.headers.get('content-type') || '';
+  if (!response.ok) {
+    if (type.includes('json')) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error((data as { error?: string }).error || 'Download failed.');
+    }
+    throw new Error('Download failed. You need owner access for menu exports.');
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function when(iso: string) {
@@ -184,9 +210,18 @@ export default function AdminApp({
               </div>
             </div>
             <div className="filters filters--scroll" role="tablist" aria-label="Reservation view">
-              <button type="button" className={bookingView === 'list' ? 'is-on' : ''} onClick={() => setBookingView('list')}>List view</button>
-              <button type="button" className={bookingView === 'calendar' ? 'is-on' : ''} onClick={() => setBookingView('calendar')}>Calendar view</button>
+              <button type="button" className={bookingView === 'list' ? 'is-on' : ''} onClick={() => setBookingView('list')}>
+                List
+              </button>
+              <button type="button" className={bookingView === 'calendar' ? 'is-on' : ''} onClick={() => setBookingView('calendar')}>
+                Calendar
+              </button>
             </div>
+            <p className="desk__hint">
+              {bookingView === 'list'
+                ? 'Grouped by date — name, time, and party size. Tap a name for the full booking.'
+                : 'Pick a day, then tap a name under that date for full details.'}
+            </p>
             <div className="filters filters--scroll" role="tablist" aria-label="Filter reservations">
               {(
                 [
@@ -334,7 +369,7 @@ function ReservationList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (i
               <tr>
                 <th>Name</th>
                 <th>Time</th>
-                <th>Number of people</th>
+                <th>Guests</th>
               </tr>
             </thead>
             <tbody>
@@ -423,27 +458,31 @@ function MenuTools({ onImported }: { onImported: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const download = async (path: string, name: string) => {
-    const response = await fetch(path);
-    if (!response.ok) throw new Error('Download failed.');
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
-    <section className="cms-block">
+    <section className="cms-block" id="menu-bulk">
       <header className="cms-block__head">
-        <h2>Menu files</h2>
-        <p>Export the live menu, edit it, then import. Deletions only happen when a row says DELETE and you confirm.</p>
+        <h2>Bulk menu (CSV) &amp; print PDF</h2>
+        <p>
+          <strong>Export CSV</strong> to edit many dishes at once in Excel or Google Sheets. Use column <code>action</code>:{' '}
+          <strong>ADD</strong>, <strong>UPDATE</strong>, or <strong>DELETE</strong>. Rows are only removed when they say DELETE and you
+          confirm. <strong>Download A5 PDF</strong> for a portrait print menu from the live database.
+        </p>
       </header>
       <div className="menu-tools">
-        <button type="button" onClick={() => download('/api/admin/menu-csv', 'zin-gin-menu.csv').catch((reason) => setNotice(reason.message))}>Export CSV</button>
-        <button type="button" onClick={() => download('/api/admin/menu-pdf', 'zin-gin-menu-a5.pdf').catch((reason) => setNotice(reason.message))}>Download A5 Menu PDF</button>
+        <button
+          type="button"
+          className="menu-tools__btn"
+          onClick={() => downloadAdminFile('/api/admin/menu-csv', 'zin-gin-menu.csv').catch((reason) => setNotice(reason.message))}
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          className="menu-tools__btn menu-tools__btn--terra"
+          onClick={() => downloadAdminFile('/api/admin/menu-pdf', 'zin-gin-menu-a5.pdf').catch((reason) => setNotice(reason.message))}
+        >
+          Download A5 menu PDF
+        </button>
         <label className="menu-tools__file">
           Import CSV
           <input

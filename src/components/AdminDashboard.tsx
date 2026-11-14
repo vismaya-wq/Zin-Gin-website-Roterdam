@@ -3,10 +3,22 @@ import type { Role } from '../data/ops';
 import '../styles/admin.css';
 
 async function api(path: string) {
-  const response = await fetch(path);
+  const response = await fetch(path, { credentials: 'same-origin' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
+}
+
+async function downloadAdminFile(path: string, name: string) {
+  const response = await fetch(path, { credentials: 'same-origin' });
+  if (!response.ok) throw new Error('Download failed — owner access required.');
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 const CMS_CARDS = {
@@ -69,7 +81,7 @@ export default function AdminDashboard({ role, name }: { role: Role; name: strin
       title: 'Menu',
       key: 'menu',
       stat: stats ? String(stats.menuVisible) : '—',
-      sub: 'visible dishes',
+      sub: 'dishes · CSV & A5 PDF',
       show: role === 'owner',
     },
     {
@@ -104,7 +116,7 @@ export default function AdminDashboard({ role, name }: { role: Role; name: strin
           type="button"
           className="btn btn--light"
           onClick={async () => {
-            await fetch('/api/admin/logout', { method: 'POST' });
+            await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
             location.href = '/admin';
           }}
         >
@@ -113,6 +125,19 @@ export default function AdminDashboard({ role, name }: { role: Role; name: strin
       </header>
       {error ? <p className="desk__error">{error}</p> : null}
       <p className="dash-intro">Choose a section to manage. Changes on Menu, Events and Gallery appear on the public site when saved.</p>
+      {role === 'owner' ? (
+        <section className="dash-quick" aria-label="Quick menu tools">
+          <button type="button" onClick={() => downloadAdminFile('/api/admin/menu-csv', 'zin-gin-menu.csv').catch((e) => setError(e.message))}>
+            Export menu CSV
+          </button>
+          <button type="button" onClick={() => downloadAdminFile('/api/admin/menu-pdf', 'zin-gin-menu-a5.pdf').catch((e) => setError(e.message))}>
+            Download A5 PDF
+          </button>
+          <a className="dash-quick__link" href="/admin/menu#menu-bulk">
+            Open full menu editor →
+          </a>
+        </section>
+      ) : null}
       <div className="dash-cards">
         {cards
           .filter((card) => card.show)
