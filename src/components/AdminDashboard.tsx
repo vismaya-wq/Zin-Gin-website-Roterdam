@@ -145,19 +145,21 @@ export default function AdminDashboard({ role, name }: { role: Role; name: strin
             const meta = CMS_CARDS[card.key];
             return (
               <a key={card.href} className={`dash-card dash-card--${meta.tone}`} href={card.href}>
-                <span className="dash-card__icon" aria-hidden>
-                  {meta.icon}
-                </span>
+                <div className="dash-card__head">
+                  <span className="dash-card__icon" aria-hidden>
+                    {meta.icon}
+                  </span>
+                  <div className="dash-card__stat">
+                    <strong>{card.stat}</strong>
+                    <span>{card.sub}</span>
+                  </div>
+                </div>
                 <div className="dash-card__body">
                   <h2>{card.title}</h2>
                   <p className="dash-card__blurb">{meta.blurb}</p>
                 </div>
-                <div className="dash-card__stat">
-                  <strong>{card.stat}</strong>
-                  <span>{card.sub}</span>
-                </div>
-                <span className="dash-card__arrow" aria-hidden>
-                  →
+                <span className="dash-card__cta">
+                  Open <span aria-hidden>→</span>
                 </span>
               </a>
             );
