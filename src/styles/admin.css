@@ -526,8 +526,7 @@
 .res-list section {
   margin-bottom: 1.25rem;
 }
-.res-list h2,
-.res-cal__nav strong {
+.res-list h2 {
   font-size: 0.95rem;
 }
 .res-list table {
@@ -560,8 +559,7 @@
   font-weight: 500;
   color: var(--petrol);
 }
-.res-list button,
-.res-cal__day button {
+.res-list button {
   background: none;
   border: 0;
   padding: 0;
@@ -570,38 +568,306 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.res-cal__nav,
-.menu-tools,
-.res-cal__day {
+
+.res-cal {
+  display: grid;
+  gap: 1rem;
+}
+.res-cal__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.1);
+}
+.res-cal__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+  text-align: center;
+}
+.res-cal__title strong {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--petrol);
+}
+.res-cal__today {
+  border: 0;
+  background: none;
+  color: var(--terra);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.res-cal__nav-btn {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(6, 76, 79, 0.08);
+  color: var(--petrol);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.res-cal__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.75fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .res-cal__layout {
+    grid-template-columns: 1fr;
+  }
+}
+.res-cal__month {
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.1);
+}
+.res-cal__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
+  padding: 0 0.15rem;
+}
+.res-cal__weekdays span {
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.res-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.res-cal__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 5.5rem;
+  padding: 0.35rem 0.4rem 0.45rem;
+  border-radius: 10px;
+  border: 1px solid rgba(6, 76, 79, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  text-align: left;
+  cursor: pointer;
+}
+.res-cal__cell--pad {
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+}
+.res-cal__cell.is-today .res-cal__date {
+  color: var(--terra);
+}
+.res-cal__cell.is-selected {
+  border-color: var(--terra);
+  box-shadow: 0 0 0 1px rgba(196, 92, 62, 0.25);
+  background: rgba(196, 92, 62, 0.06);
+}
+.res-cal__cell.has-bookings {
+  background: rgba(6, 76, 79, 0.03);
+}
+.res-cal__date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--petrol);
+}
+.res-cal__date em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  background: var(--petrol);
+  color: var(--ivory);
+}
+.res-cal__chips {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+}
+.res-cal__chip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.15rem 0.3rem;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  background: rgba(6, 76, 79, 0.08);
+  color: var(--ink);
+}
+.res-cal__chip b {
+  font-weight: 800;
+  color: var(--petrol);
+}
+.res-cal__chip--confirmed {
+  background: rgba(34, 120, 88, 0.12);
+}
+.res-cal__chip--pending {
+  background: rgba(196, 92, 62, 0.12);
+}
+.res-cal__more {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.res-cal__aside {
+  padding: 1rem;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.1);
+}
+.res-cal__aside-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--petrol);
+}
+.res-cal__empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.res-cal__agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.res-cal__agenda-btn {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(6, 76, 79, 0.05);
+  text-align: left;
+  cursor: pointer;
+}
+.res-cal__agenda-btn:hover {
+  background: rgba(6, 76, 79, 0.1);
+}
+.res-cal__agenda-time {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+.res-cal__agenda-name {
+  font-weight: 700;
+  color: var(--petrol);
+}
+.res-cal__agenda-meta {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.menu-tools {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
 }
-.res-cal__grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin: 0.8rem 0;
+.menu-tools--split {
+  margin-bottom: 1rem;
 }
-.res-cal__grid button {
-  min-height: 52px;
-  border-radius: 10px;
-  border: 1px solid rgba(6, 76, 79, 0.12);
-  background: #fff;
-}
-.res-cal__grid button.is-on {
-  border-color: var(--terra);
-}
-.res-cal__grid small {
-  display: block;
-  color: var(--terra);
-}
-.res-cal__day {
-  list-style: none;
-  margin: 0;
+.menu-import__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 1rem;
   padding: 0;
-  display: grid;
+  list-style: none;
+}
+.menu-import__steps li {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.menu-import__drop {
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  border: 2px dashed rgba(6, 76, 79, 0.22);
+  background: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.menu-import__drop.is-drag {
+  border-color: var(--terra);
+  background: rgba(196, 92, 62, 0.06);
+}
+.menu-import__drop.has-file {
+  border-style: solid;
+  border-color: rgba(6, 76, 79, 0.18);
+}
+.menu-import__drop-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--petrol);
+}
+.menu-import__drop-hint {
+  margin: 0 0 0.85rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.menu-import__filename {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+.menu-import__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.menu-import__busy {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.menu-preview {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(6, 76, 79, 0.04);
+}
+.menu-preview__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.menu-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 .menu-tools__btn {
   min-height: 44px;
@@ -619,21 +885,10 @@
 .menu-tools__btn--terra {
   background: var(--terra);
 }
-.menu-tools__file {
-  display: grid;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.menu-tools__btn--ghost {
+  background: transparent;
   color: var(--petrol);
-}
-.menu-tools__file input {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.22);
 }
 .dash-quick {
   display: flex;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BookingStatus, EventRecord, MenuRecord, Reservation, Role } from '../data/ops';
 import { BREAKFAST_SLOTS, DINNER_SLOTS, SEATING_PREFERENCES } from '../data/hotel';
 import { formatPrice, type CategoryId, type DietaryTag } from '../data/menu';
@@ -89,7 +89,7 @@ export default function AdminApp({
 }) {
   const tab = section;
   const [filter, setFilter] = useState<ListFilter>('pending');
-  const [bookingView, setBookingView] = useState<'list' | 'calendar'>('list');
+  const [bookingView, setBookingView] = useState<'list' | 'calendar'>('calendar');
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(() => todayISO().slice(0, 7));
   const [calendarDate, setCalendarDate] = useState(todayISO());
@@ -220,7 +220,7 @@ export default function AdminApp({
             <p className="desk__hint">
               {bookingView === 'list'
                 ? 'Grouped by date — name, time, and party size. Tap a name for the full booking.'
-                : 'Pick a day, then tap a name under that date for full details.'}
+                : 'Month view with bookings on each day. Select a date, then tap a guest name for full details.'}
             </p>
             <div className="filters filters--scroll" role="tablist" aria-label="Filter reservations">
               {(
@@ -390,6 +390,13 @@ function ReservationList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (i
   );
 }
 
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
+function formatDayHeading(iso: string) {
+  const date = new Date(`${iso}T12:00:00`);
+  return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 function ReservationCalendar({
   bookings,
   month,
@@ -405,76 +412,190 @@ function ReservationCalendar({
   onSelect: (value: string) => void;
   onOpen: (id: string) => void;
 }) {
+  const today = todayISO();
   const [year, monthIndex] = month.split('-').map(Number);
   const first = new Date(year, monthIndex - 1, 1);
-  const days = new Date(year, monthIndex, 0).getDate();
-  const counts = new Map<string, number>();
-  bookings.forEach((booking) => counts.set(booking.date, (counts.get(booking.date) || 0) + 1));
+  const daysInMonth = new Date(year, monthIndex, 0).getDate();
+  const lead = first.getDay() === 0 ? 6 : first.getDay() - 1;
+
+  const byDate = new Map<string, Booking[]>();
+  bookings.forEach((booking) => {
+    const list = byDate.get(booking.date) || [];
+    list.push(booking);
+    byDate.set(booking.date, list);
+  });
+  for (const list of byDate.values()) {
+    list.sort((a, b) => a.time.localeCompare(b.time));
+  }
+
   const shift = (delta: number) => {
     const next = new Date(year, monthIndex - 1 + delta, 1);
     onMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`);
   };
-  const dayBookings = bookings
-    .filter((booking) => booking.date === selected)
-    .sort((a, b) => a.time.localeCompare(b.time));
+
+  const jumpToday = () => {
+    const now = todayISO();
+    onMonth(now.slice(0, 7));
+    onSelect(now);
+  };
+
+  useEffect(() => {
+    if (!selected.startsWith(month)) {
+      const pick = today.startsWith(month) ? today : `${month}-01`;
+      onSelect(pick);
+    }
+  }, [month, onSelect, selected, today]);
+
+  const dayBookings = (byDate.get(selected) || []).slice();
+
   return (
     <div className="res-cal">
-      <div className="res-cal__nav">
-        <button type="button" onClick={() => shift(-1)}>Previous</button>
-        <strong>{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</strong>
-        <button type="button" onClick={() => shift(1)}>Next</button>
+      <div className="res-cal__toolbar">
+        <button type="button" className="res-cal__nav-btn" onClick={() => shift(-1)} aria-label="Previous month">
+          ←
+        </button>
+        <div className="res-cal__title">
+          <strong>{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" className="res-cal__today" onClick={jumpToday}>
+            Today
+          </button>
+        </div>
+        <button type="button" className="res-cal__nav-btn" onClick={() => shift(1)} aria-label="Next month">
+          →
+        </button>
       </div>
-      <div className="res-cal__grid">
-        {Array.from({ length: first.getDay() === 0 ? 6 : first.getDay() - 1 }, (_, index) => (
-          <span key={`pad-${index}`} />
-        ))}
-        {Array.from({ length: days }, (_, index) => {
-          const date = `${month}-${String(index + 1).padStart(2, '0')}`;
-          const count = counts.get(date) || 0;
-          return (
-            <button key={date} type="button" className={date === selected ? 'is-on' : ''} onClick={() => onSelect(date)}>
-              <b>{index + 1}</b>
-              {count > 0 && <small>{count}</small>}
-            </button>
-          );
-        })}
+
+      <div className="res-cal__layout">
+        <div className="res-cal__month" aria-label="Reservation calendar">
+          <div className="res-cal__weekdays">
+            {WEEKDAYS.map((label) => (
+              <span key={label}>{label}</span>
+            ))}
+          </div>
+          <div className="res-cal__grid">
+            {Array.from({ length: lead }, (_, index) => (
+              <div key={`pad-${index}`} className="res-cal__cell res-cal__cell--pad" aria-hidden="true" />
+            ))}
+            {Array.from({ length: daysInMonth }, (_, index) => {
+              const day = index + 1;
+              const date = `${month}-${String(day).padStart(2, '0')}`;
+              const rows = byDate.get(date) || [];
+              const isSelected = date === selected;
+              const isToday = date === today;
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  className={`res-cal__cell${isSelected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}${rows.length ? ' has-bookings' : ''}`}
+                  onClick={() => onSelect(date)}
+                >
+                  <span className="res-cal__date">
+                    {day}
+                    {rows.length > 0 ? <em>{rows.length}</em> : null}
+                  </span>
+                  <span className="res-cal__chips">
+                    {rows.slice(0, 3).map((booking) => (
+                      <span key={booking.id} className={`res-cal__chip res-cal__chip--${booking.status}`}>
+                        <b>{booking.time}</b> {booking.name.split(' ')[0]} · {booking.guests}
+                      </span>
+                    ))}
+                    {rows.length > 3 ? <span className="res-cal__more">+{rows.length - 3} more</span> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <aside className="res-cal__aside">
+          <h2 className="res-cal__aside-title">{formatDayHeading(selected)}</h2>
+          {dayBookings.length === 0 ? (
+            <p className="res-cal__empty">No reservations on this date.</p>
+          ) : (
+            <ul className="res-cal__agenda">
+              {dayBookings.map((booking) => (
+                <li key={booking.id}>
+                  <button type="button" className="res-cal__agenda-btn" onClick={() => onOpen(booking.id)}>
+                    <span className="res-cal__agenda-time">{booking.time}</span>
+                    <span className="res-cal__agenda-name">{booking.name}</span>
+                    <span className="res-cal__agenda-meta">
+                      {booking.guests} guests · {STATUS[booking.status]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
       </div>
-      <ul className="res-cal__day">
-        {dayBookings.map((booking) => (
-          <li key={booking.id}>
-            <button type="button" onClick={() => onOpen(booking.id)}>{booking.name}</button>
-            <span>{booking.time} · {booking.guests} people</span>
-          </li>
-        ))}
-        {dayBookings.length === 0 && <li>No reservations on this date.</li>}
-      </ul>
     </div>
   );
 }
 
 function MenuTools({ onImported }: { onImported: () => Promise<void> }) {
+  const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ summary: { add: number; update: number; delete: number }; errors: { line: number; message: string }[] } | null>(null);
   const [csv, setCsv] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [dragActive, setDragActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+
+  const uploadCsvFile = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith('.csv') && file.type && file.type !== 'text/csv') {
+      setNotice('Please choose a .csv file.');
+      return;
+    }
+    setFileName(file.name);
+    const text = await file.text();
+    setCsv(text);
+    setPreview(null);
+    setBusy(true);
+    try {
+      const data = await api('/api/admin/menu-csv', { method: 'POST', body: JSON.stringify({ csv: text }) });
+      setPreview({ summary: data.summary, errors: data.errors || [] });
+      setNotice('');
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : 'Could not read that file.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const clearUpload = () => {
+    setPreview(null);
+    setCsv('');
+    setFileName('');
+    setNotice('');
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   return (
     <section className="cms-block" id="menu-bulk">
       <header className="cms-block__head">
-        <h2>Bulk menu (CSV) &amp; print PDF</h2>
+        <h2>Bulk upload menu (CSV) &amp; print PDF</h2>
         <p>
-          <strong>Export CSV</strong> to edit many dishes at once in Excel or Google Sheets. Use column <code>action</code>:{' '}
-          <strong>ADD</strong>, <strong>UPDATE</strong>, or <strong>DELETE</strong>. Rows are only removed when they say DELETE and you
-          confirm. <strong>Download A5 PDF</strong> for a portrait print menu from the live database.
+          Export the live menu, edit all dishes in one spreadsheet, then <strong>upload the CSV</strong> here to import in bulk. Set{' '}
+          <code>action</code> to <strong>ADD</strong>, <strong>UPDATE</strong>, or <strong>DELETE</strong>. Nothing is saved until you
+          confirm the preview.
         </p>
       </header>
-      <div className="menu-tools">
+
+      <ol className="menu-import__steps">
+        <li>Export CSV</li>
+        <li>Edit in Excel / Google Sheets</li>
+        <li>Upload file</li>
+        <li>Preview changes</li>
+        <li>Confirm import</li>
+      </ol>
+
+      <div className="menu-tools menu-tools--split">
         <button
           type="button"
           className="menu-tools__btn"
           onClick={() => downloadAdminFile('/api/admin/menu-csv', 'zin-gin-menu.csv').catch((reason) => setNotice(reason.message))}
         >
-          Export CSV
+          1. Export CSV
         </button>
         <button
           type="button"
@@ -483,58 +604,92 @@ function MenuTools({ onImported }: { onImported: () => Promise<void> }) {
         >
           Download A5 menu PDF
         </button>
-        <label className="menu-tools__file">
-          Import CSV
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={async (event) => {
-              const file = event.target.files?.[0];
-              if (!file) return;
-              const text = await file.text();
-              setCsv(text);
-              setBusy(true);
-              try {
-                const data = await api('/api/admin/menu-csv', { method: 'POST', body: JSON.stringify({ csv: text }) });
-                setPreview({ summary: data.summary, errors: data.errors || [] });
-                setNotice('');
-              } catch (reason) {
-                setNotice(reason instanceof Error ? reason.message : 'Could not read that file.');
-              } finally {
-                setBusy(false);
-              }
-            }}
-          />
-        </label>
       </div>
+
+      <div
+        className={`menu-import__drop${dragActive ? ' is-drag' : ''}${fileName ? ' has-file' : ''}`}
+        onDragEnter={(event) => {
+          event.preventDefault();
+          setDragActive(true);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragActive(true);
+        }}
+        onDragLeave={(event) => {
+          event.preventDefault();
+          if (event.currentTarget === event.target) setDragActive(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragActive(false);
+          const file = event.dataTransfer.files?.[0];
+          if (file) void uploadCsvFile(file);
+        }}
+      >
+        <p className="menu-import__drop-title">2–3. Upload &amp; import menu CSV</p>
+        <p className="menu-import__drop-hint">Drag a file here or choose from your computer. We show a preview before anything is saved.</p>
+        {fileName ? <p className="menu-import__filename">Selected: <strong>{fileName}</strong></p> : null}
+        <div className="menu-import__btns">
+          <button type="button" className="menu-tools__btn" disabled={busy} onClick={() => fileRef.current?.click()}>
+            Choose CSV file
+          </button>
+          {fileName ? (
+            <button type="button" className="menu-tools__btn menu-tools__btn--ghost" disabled={busy} onClick={clearUpload}>
+              Remove file
+            </button>
+          ) : null}
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".csv,text/csv"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void uploadCsvFile(file);
+          }}
+        />
+      </div>
+
+      {busy && !preview && <p className="menu-import__busy">Reading CSV and building preview…</p>}
       {notice && <p role="alert">{notice}</p>}
       {preview && (
         <div className="menu-preview">
-          <p>{preview.summary.add} to add, {preview.summary.update} to update, {preview.summary.delete} to delete.</p>
+          <h3 className="menu-preview__title">4. Preview</h3>
+          <p>
+            <strong>{preview.summary.add}</strong> to add · <strong>{preview.summary.update}</strong> to update ·{' '}
+            <strong>{preview.summary.delete}</strong> to delete
+          </p>
           {preview.summary.delete > 0 && <p>Deleting dishes cannot be undone. Confirm only if those DELETE rows are intentional.</p>}
           {preview.errors.map((error) => (
             <p key={`${error.line}-${error.message}`} role="alert">Row {error.line}: {error.message}</p>
           ))}
-          <button
-            type="button"
-            disabled={busy || preview.errors.length > 0 || !csv}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await api('/api/admin/menu-csv', { method: 'POST', body: JSON.stringify({ csv, confirm: true }) });
-                setPreview(null);
-                setCsv('');
-                setNotice('Menu import saved.');
-                await onImported();
-              } catch (reason) {
-                setNotice(reason instanceof Error ? reason.message : 'Import failed.');
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Confirm import
-          </button>
+          <div className="menu-preview__actions">
+            <button type="button" className="menu-tools__btn menu-tools__btn--ghost" onClick={clearUpload} disabled={busy}>
+              Clear &amp; upload another file
+            </button>
+            <button
+              type="button"
+              className="menu-tools__btn"
+              disabled={busy || preview.errors.length > 0 || !csv}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await api('/api/admin/menu-csv', { method: 'POST', body: JSON.stringify({ csv, confirm: true }) });
+                  clearUpload();
+                  setNotice('Menu import saved.');
+                  await onImported();
+                } catch (reason) {
+                  setNotice(reason instanceof Error ? reason.message : 'Import failed.');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              5. Confirm import
+            </button>
+          </div>
         </div>
       )}
     </section>

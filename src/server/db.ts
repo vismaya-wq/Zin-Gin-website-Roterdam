@@ -4,6 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { CATEGORIES, MENU, type DietaryTag } from '../data/menu';
 import { EVENT_SEED } from '../data/events';
 import { GALLERY } from '../data/gallery';
+import { buildDemoReservations } from '../data/demo-reservations';
 import {
   BREAKFAST_SLOTS,
   DINNER_SLOTS,
@@ -112,7 +113,7 @@ function seedUsers(): StaffUser[] {
 function empty(): DB {
   return {
     users: seedUsers(),
-    reservations: [],
+    reservations: buildDemoReservations(),
     menu: seedMenu(),
     events: seedEvents(),
     gallery: seedGallery(),
@@ -136,7 +137,11 @@ function read(): DB {
       parsed.gallery.length !== gallerySeed.length ||
       parsed.gallery[0]?.src !== gallerySeed[0]?.src;
     if (galleryStale) parsed.gallery = gallerySeed;
-    const shouldPersistGallery = galleryStale;
+    let shouldPersistGallery = galleryStale;
+    if (!parsed.reservations?.length) {
+      parsed.reservations = buildDemoReservations();
+      shouldPersistGallery = true;
+    }
     for (const event of parsed.events) {
       const seed = EVENT_SEED.find((row) => row.id === event.id);
       if (seed && seed.description.length > (event.description?.length ?? 0)) {
