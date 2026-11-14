@@ -447,6 +447,14 @@ function ReservationCalendar({
   }, [month, onSelect, selected, today]);
 
   const dayBookings = (byDate.get(selected) || []).slice();
+  const asideRef = useRef<HTMLElement>(null);
+
+  const pickDay = (date: string, revealAgenda = false) => {
+    onSelect(date);
+    if (revealAgenda) {
+      requestAnimationFrame(() => asideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
+  };
 
   return (
     <div className="res-cal">
@@ -483,31 +491,48 @@ function ReservationCalendar({
               const isSelected = date === selected;
               const isToday = date === today;
               return (
-                <button
+                <div
                   key={date}
-                  type="button"
                   className={`res-cal__cell${isSelected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}${rows.length ? ' has-bookings' : ''}`}
-                  onClick={() => onSelect(date)}
                 >
-                  <span className="res-cal__date">
-                    {day}
-                    {rows.length > 0 ? <em>{rows.length}</em> : null}
-                  </span>
-                  <span className="res-cal__chips">
-                    {rows.slice(0, 3).map((booking) => (
-                      <span key={booking.id} className={`res-cal__chip res-cal__chip--${booking.status}`}>
-                        <b>{booking.time}</b> {booking.name.split(' ')[0]} · {booking.guests}
-                      </span>
-                    ))}
-                    {rows.length > 3 ? <span className="res-cal__more">+{rows.length - 3} more</span> : null}
-                  </span>
-                </button>
+                  <div className="res-cal__cell-head">
+                    <button
+                      type="button"
+                      className="res-cal__day"
+                      onClick={() => pickDay(date)}
+                      aria-label={formatDayHeading(date)}
+                    >
+                      {day}
+                    </button>
+                    {rows.length > 0 ? (
+                      <button
+                        type="button"
+                        className="res-cal__notify"
+                        aria-label={`${rows.length} reservation${rows.length === 1 ? '' : 's'} — open details`}
+                        title="Show reservations for this day"
+                        onClick={() => pickDay(date, true)}
+                      >
+                        {rows.length}
+                      </button>
+                    ) : null}
+                  </div>
+                  {rows.length > 0 ? (
+                    <button type="button" className="res-cal__chips" onClick={() => pickDay(date, true)}>
+                      {rows.slice(0, 3).map((booking) => (
+                        <span key={booking.id} className={`res-cal__chip res-cal__chip--${booking.status}`}>
+                          <b>{booking.time}</b> {booking.name.split(' ')[0]} · {booking.guests}
+                        </span>
+                      ))}
+                      {rows.length > 3 ? <span className="res-cal__more">+{rows.length - 3} more</span> : null}
+                    </button>
+                  ) : null}
+                </div>
               );
             })}
           </div>
         </div>
 
-        <aside className="res-cal__aside">
+        <aside ref={asideRef} className="res-cal__aside">
           <h2 className="res-cal__aside-title">{formatDayHeading(selected)}</h2>
           {dayBookings.length === 0 ? (
             <p className="res-cal__empty">No reservations on this date.</p>

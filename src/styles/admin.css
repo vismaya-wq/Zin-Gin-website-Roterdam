@@ -665,14 +665,13 @@
   border: 1px solid rgba(6, 76, 79, 0.1);
   background: rgba(255, 255, 255, 0.9);
   text-align: left;
-  cursor: pointer;
 }
 .res-cal__cell--pad {
   border-color: transparent;
   background: transparent;
   pointer-events: none;
 }
-.res-cal__cell.is-today .res-cal__date {
+.res-cal__cell.is-today .res-cal__day {
   color: var(--terra);
 }
 .res-cal__cell.is-selected {
@@ -683,28 +682,71 @@
 .res-cal__cell.has-bookings {
   background: rgba(6, 76, 79, 0.03);
 }
-.res-cal__date {
+.res-cal__cell-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.25rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--petrol);
+  gap: 0.35rem;
+  min-height: 1.5rem;
 }
-.res-cal__date em {
-  font-style: normal;
+.res-cal__day {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--petrol);
+  cursor: pointer;
+  text-align: left;
+}
+.res-cal__day:hover {
+  text-decoration: underline;
+}
+.res-cal__notify {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  margin-top: -0.15rem;
+  padding: 0 0.35rem;
+  border: 2px solid var(--white);
+  border-radius: 999px;
+  background: var(--terra);
+  color: var(--ivory);
   font-size: 0.62rem;
   font-weight: 800;
-  padding: 0.1rem 0.35rem;
-  border-radius: 999px;
-  background: var(--petrol);
-  color: var(--ivory);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 5px rgba(196, 92, 62, 0.4);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.res-cal__notify:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(196, 92, 62, 0.5);
+}
+.res-cal__notify:focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
 }
 .res-cal__chips {
   display: grid;
   gap: 0.2rem;
-  margin-top: 0.25rem;
+  width: 100%;
+  margin: 0.3rem 0 0;
+  padding: 0.25rem 0 0;
+  border: 0;
+  border-top: 1px solid rgba(6, 76, 79, 0.08);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.res-cal__chips:hover .res-cal__chip {
+  background: rgba(6, 76, 79, 0.12);
 }
 .res-cal__chip {
   display: block;
