@@ -252,7 +252,10 @@ export async function sbActOnReservation(
   }
 
   const { error } = await supabase.from('reservations').update(patch).eq('id', reservationId);
-  if (error) return { error: 'Could not update that booking.' };
+  if (error) {
+    console.error('sbActOnReservation', error);
+    return { error: error.message || 'Could not update that booking.' };
+  }
   return { ok: true };
 }
 

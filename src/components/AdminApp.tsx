@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { BookingStatus, EventRecord, MenuRecord, Reservation, Role } from '../data/ops';
 import { BREAKFAST_SLOTS, DINNER_SLOTS, SEATING_PREFERENCES } from '../data/hotel';
 import { formatPrice, type CategoryId, type DietaryTag } from '../data/menu';
@@ -738,7 +739,7 @@ function BookingDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
+  const modal = (
     <div
       className="desk-modal"
       role="dialog"
@@ -748,7 +749,12 @@ function BookingDialog({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="desk-modal__panel">
+      <div
+        className="desk-modal__panel"
+        onMouseDown={(event) => {
+          event.stopPropagation();
+        }}
+      >
         <button type="button" className="desk-modal__close" aria-label="Close and return to calendar" onClick={onClose}>
           <span aria-hidden="true">×</span>
         </button>
@@ -756,6 +762,9 @@ function BookingDialog({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return modal;
+  return createPortal(modal, document.body);
 }
 
 function BookingCard({
@@ -767,8 +776,29 @@ function BookingCard({
   canManage: boolean;
   onReload: () => Promise<void>;
 }) {
-  const patch = (body: Record<string, unknown>) =>
-    api(`/api/admin/reservations/${booking.id}`, { method: 'PATCH', body: JSON.stringify(body) }).then(onReload);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
+
+  useEffect(() => {
+    setActionError('');
+    setActionNotice('');
+  }, [booking.id, booking.status]);
+
+  const runAction = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    setActionError('');
+    setActionNotice('');
+    try {
+      await api(`/api/admin/reservations/${booking.id}`, { method: 'PATCH', body: JSON.stringify(body) });
+      setActionNotice('Changes saved.');
+      await onReload();
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : 'Could not update this booking.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <article className="booking">
@@ -832,21 +862,55 @@ function BookingCard({
 
       {canManage && (
         <div className="booking__actions">
+          {actionError ? <p className="booking__action-error" role="alert">{actionError}</p> : null}
+          {actionNotice ? <p className="booking__action-ok" role="status">{actionNotice}</p> : null}
           <div className="action-row">
             <p className="action-row__label">Quick actions</p>
-            <button type="button" className="is-primary" onClick={() => patch({ action: 'confirm' })}>Confirm booking</button>
-            <button type="button" className="is-muted" onClick={() => patch({ action: 'decline' })}>Decline</button>
-            <button type="button" className="is-danger" onClick={() => patch({ action: 'cancel' })}>Cancel</button>
+            <button type="button" className="is-primary" disabled={busy} onClick={() => void runAction({ action: 'confirm' })}>
+              Confirm booking
+            </button>
+            <button type="button" className="is-muted" disabled={busy} onClick={() => void runAction({ action: 'decline' })}>
+              Decline
+            </button>
+            <button type="button" className="is-danger" disabled={busy} onClick={() => void runAction({ action: 'cancel' })}>
+              Cancel
+            </button>
           </div>
           <div className="action-row">
             <p className="action-row__label">Suggest alternatives</p>
-            <select defaultValue="" aria-label="Suggest time" onChange={(event) => { const time = event.target.value; if (time) patch({ action: 'suggest-time', time }); }}>
+            <select
+              defaultValue=""
+              disabled={busy}
+              aria-label="Suggest time"
+              onChange={(event) => {
+                const time = event.target.value;
+                if (time) void runAction({ action: 'suggest-time', time });
+                event.target.value = '';
+              }}
+            >
               <option value="">Suggest time…</option>
-              {ALL_SLOTS.map((time) => <option key={time} value={time}>{time}</option>)}
+              {ALL_SLOTS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
             </select>
-            <select defaultValue="" aria-label="Suggest seating" onChange={(event) => { const seating = event.target.value; if (seating) patch({ action: 'suggest-seating', seating }); }}>
+            <select
+              defaultValue=""
+              disabled={busy}
+              aria-label="Suggest seating"
+              onChange={(event) => {
+                const seating = event.target.value;
+                if (seating) void runAction({ action: 'suggest-seating', seating });
+                event.target.value = '';
+              }}
+            >
               <option value="">Suggest seating…</option>
-              {SEATING_PREFERENCES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              {SEATING_PREFERENCES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
           </div>
           <form
@@ -854,11 +918,13 @@ function BookingCard({
             onSubmit={(event) => {
               event.preventDefault();
               const note = new FormData(event.currentTarget).get('note');
-              patch({ action: 'note', note });
+              void runAction({ action: 'note', note });
             }}
           >
-            <input name="note" placeholder="Internal note for the team" defaultValue={booking.internalNote} aria-label="Internal note" />
-            <button type="submit" className="is-muted">Save note</button>
+            <input name="note" placeholder="Internal note for the team" defaultValue={booking.internalNote} aria-label="Internal note" disabled={busy} />
+            <button type="submit" className="is-muted" disabled={busy}>
+              Save note
+            </button>
           </form>
         </div>
       )}
