@@ -250,14 +250,12 @@ export default function AdminApp({
               />
             )}
             {openBookingId && bookings.find((booking) => booking.id === openBookingId) && (
-              <div className="desk-modal" role="dialog" aria-modal="true" aria-label="Reservation details">
-                <button type="button" className="desk-modal__close" onClick={() => setOpenBookingId(null)}>Close</button>
-                <BookingCard
-                  booking={bookings.find((booking) => booking.id === openBookingId)!}
-                  canManage={canManageReservations}
-                  onReload={loadBookings}
-                />
-              </div>
+              <BookingDialog
+                booking={bookings.find((booking) => booking.id === openBookingId)!}
+                canManage={canManageReservations}
+                onClose={() => setOpenBookingId(null)}
+                onReload={loadBookings}
+              />
             )}
           </>
         )}
@@ -718,6 +716,45 @@ function MenuTools({ onImported }: { onImported: () => Promise<void> }) {
         </div>
       )}
     </section>
+  );
+}
+
+function BookingDialog({
+  booking,
+  canManage,
+  onClose,
+  onReload,
+}: {
+  booking: Booking;
+  canManage: boolean;
+  onClose: () => void;
+  onReload: () => Promise<void>;
+}) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="desk-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Reservation details"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="desk-modal__panel">
+        <button type="button" className="desk-modal__close" aria-label="Close and return to calendar" onClick={onClose}>
+          <span aria-hidden="true">×</span>
+        </button>
+        <BookingCard booking={booking} canManage={canManage} onReload={onReload} />
+      </div>
+    </div>
   );
 }
 

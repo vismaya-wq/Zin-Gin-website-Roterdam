@@ -1004,11 +1004,51 @@
   inset: 0;
   z-index: 40;
   overflow: auto;
-  padding: 4rem 1rem 2rem;
+  padding: clamp(1.25rem, 4vw, 3rem) 1rem;
   background: rgba(4, 30, 31, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.desk-modal__panel {
+  position: relative;
+  width: min(46rem, 100%);
 }
 .desk-modal__close {
-  margin-bottom: 0.6rem;
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 2px 12px rgba(4, 57, 59, 0.14);
+  color: var(--petrol);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+.desk-modal__close:hover {
+  background: var(--cream);
+  color: var(--terra);
+  transform: scale(1.05);
+}
+.desk-modal__close:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}
+.desk-modal__panel .booking {
+  padding-top: 2.75rem;
+  padding-right: 3.25rem;
 }
 .desk__empty {
   padding: 2rem 1.25rem;
