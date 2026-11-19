@@ -16,6 +16,15 @@
   color: var(--ink-soft);
 }
 
+.visit__note--warn {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(199, 101, 60, 0.12);
+  color: #8f3f24;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .visit__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

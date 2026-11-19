@@ -99,6 +99,7 @@ export default function AdminApp({
   const [categories, setCategories] = useState<{ id: CategoryId; label: string }[]>([]);
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [error, setError] = useState('');
+  const [emailHealth, setEmailHealth] = useState<{ ready: boolean; message: string } | null>(null);
   const canManageCms = role === 'owner';
   const canManageReservations = role === 'owner' || role === 'manager';
 
@@ -110,6 +111,11 @@ export default function AdminApp({
   useEffect(() => {
     if (tab === 'bookings') {
       loadBookings().catch((err) => setError(err.message));
+      if (canManageReservations) {
+        api('/api/admin/email-health')
+          .then((data) => setEmailHealth({ ready: Boolean(data.ready), message: String(data.message || '') }))
+          .catch(() => setEmailHealth(null));
+      }
       return;
     }
     if (!canManageCms) return;
@@ -123,7 +129,7 @@ export default function AdminApp({
           ? api('/api/admin/events').then((data) => setEvents(data.events))
           : null;
     run?.catch((err) => setError(err.message));
-  }, [tab, canManageCms]);
+  }, [tab, canManageCms, canManageReservations]);
 
   const today = todayISO();
   const visible = bookings.filter((booking) => {
@@ -196,6 +202,11 @@ export default function AdminApp({
 
         {tab === 'bookings' && (
           <>
+            {emailHealth && !emailHealth.ready ? (
+              <p className="desk__alert desk__alert--email" role="status">
+                <strong>Guest emails are off.</strong> {emailHealth.message} See <code>docs/EMAIL-SETUP.md</code> in the project repo.
+              </p>
+            ) : null}
             {role === 'owner' ? (
               <div className="dash-quick" style={{ marginBottom: '1rem' }}>
                 <button type="button" onClick={() => downloadAdminFile('/api/admin/reservations-export', 'zin-gin-reservations.csv').catch((e) => setError(e.message))}>

@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const reservation = result.reservation;
   if (!reservation) return json({ ok: true });
   const { emailReservationPendingAck } = await import('../../server/reservation-mail');
-  void emailReservationPendingAck(reservation);
+  const mail = await emailReservationPendingAck(reservation);
   return json({
     ok: true,
     reservation: {
@@ -39,5 +39,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       roomNumber: reservation.roomNumber,
       status: reservation.status,
     },
+    emailSent: mail?.guest === 'ok',
+    emailNote:
+      mail?.guest === 'skipped'
+        ? 'Booking saved. Email was not sent — Resend is not configured on the server yet.'
+        : mail?.guest === 'error'
+          ? 'Booking saved. We could not send the confirmation email — check Resend domain settings.'
+          : undefined,
   });
 };

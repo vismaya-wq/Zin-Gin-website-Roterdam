@@ -1,6 +1,7 @@
 import type { Reservation } from '../data/ops';
 import { SEATING_PREFERENCES } from '../data/hotel';
-import { sendTransactionalEmail } from './send-mail';
+import { SITE } from '../data/site';
+import { sendTransactionalEmail, type SendEmailResult } from './send-mail';
 
 const seatingLabel = (id: string) => SEATING_PREFERENCES.find((item) => item.id === id)?.label ?? id;
 
@@ -9,8 +10,8 @@ function footer() {
 }
 
 export async function emailReservationPendingAck(reservation: Reservation) {
-  if (!reservation.email) return;
-  await sendTransactionalEmail({
+  if (!reservation.email) return { guest: 'skipped' as const };
+  const guest = await sendTransactionalEmail({
     to: reservation.email,
     subject: 'We received your table request — Zin & Gin',
     body: [
@@ -25,6 +26,35 @@ export async function emailReservationPendingAck(reservation: Reservation) {
       footer(),
     ].join('\n'),
   });
+  const notifyTo = (process.env.RESTAURANT_NOTIFY_EMAIL || SITE.email).trim();
+  if (notifyTo) {
+    await sendTransactionalEmail({
+      to: notifyTo,
+      subject: `New table request — ${reservation.name}`,
+      body: [
+        'New reservation request on the website:',
+        '',
+        `Name: ${reservation.name}`,
+        `Email: ${reservation.email}`,
+        `Phone: ${reservation.phone}`,
+        `Date: ${reservation.date} · ${reservation.time}`,
+        `Guests: ${reservation.guests}`,
+        `Seating: ${seatingLabel(reservation.seating)}`,
+        reservation.remarks ? `Note: ${reservation.remarks}` : '',
+        '',
+        'Open the admin desk to confirm or decline.',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    });
+  }
+  return { guest: statusOf(guest) };
+}
+
+function statusOf(result: SendEmailResult): 'ok' | 'skipped' | 'error' {
+  if ('ok' in result) return 'ok';
+  if ('skipped' in result) return 'skipped';
+  return 'error';
 }
 
 export async function emailReservationUpdate(reservation: Reservation, kind: 'confirmed' | 'declined' | 'cancelled' | 'modified') {

@@ -96,6 +96,7 @@ export default function ReservationFlow() {
     time: string;
     guests: number;
     seating: string;
+    emailNote?: string;
   } | null>(null);
   const today = useMemo(todayISO, []);
 
@@ -162,6 +163,7 @@ export default function ReservationFlow() {
         time: draft.time,
         guests: Number(draft.guests),
         seating: draft.seating,
+        emailNote: typeof data.emailNote === 'string' ? data.emailNote : '',
       });
       setStep('done');
     } catch (err) {
@@ -187,6 +189,7 @@ export default function ReservationFlow() {
           <div><dt>Seating</dt><dd>{seat}</dd></div>
         </dl>
         <p className="status-pill">Awaiting confirmation</p>
+        {received.emailNote ? <p className="visit__note visit__note--warn">{received.emailNote}</p> : null}
         {received.id && <p className="visit__note">Reference {received.id}</p>}
       </section>
     );
