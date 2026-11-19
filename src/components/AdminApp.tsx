@@ -196,6 +196,13 @@ export default function AdminApp({
 
         {tab === 'bookings' && (
           <>
+            {role === 'owner' ? (
+              <div className="dash-quick" style={{ marginBottom: '1rem' }}>
+                <button type="button" onClick={() => downloadAdminFile('/api/admin/reservations-export', 'zin-gin-reservations.csv').catch((e) => setError(e.message))}>
+                  Export all reservations (CSV)
+                </button>
+              </div>
+            ) : null}
             <div className="desk__stats">
               <div className="desk__stat">
                 <strong>{pendingCount}</strong>
@@ -264,8 +271,15 @@ export default function AdminApp({
         {tab === 'menu' && canManageCms && (
           <>
             <MenuTools onImported={async () => { const data = await api('/api/admin/menu'); setMenu(data.items); setCategories(data.categories); }} />
+            <MenuCategoryForm
+              onSaved={async () => {
+                const data = await api('/api/admin/menu');
+                setCategories(data.categories);
+              }}
+              onError={setError}
+            />
             <MenuForm categories={categories} onSave={async (body) => { await api('/api/admin/menu', { method: 'POST', body: JSON.stringify(body) }); const data = await api('/api/admin/menu'); setMenu(data.items); }} />
-            <div className="desk__list">
+            <div className="desk__list desk__list--menu-grid">
               {menu.map((item) => (
                 <MenuRow
                   key={item.id}
@@ -932,10 +946,43 @@ function BookingCard({
   );
 }
 
+function MenuCategoryForm({ onSaved, onError }: { onSaved: () => Promise<void>; onError: (message: string) => void }) {
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="composer menu-category-form"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        try {
+          await api('/api/admin/menu-categories', { method: 'POST', body: JSON.stringify({ name }) });
+          setName('');
+          await onSaved();
+        } catch (reason) {
+          onError(reason instanceof Error ? reason.message : 'Could not add category.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2>Add menu category</h2>
+      <p className="menu-category-form__hint">Creates a new category in the live menu (Supabase).</p>
+      <label>
+        Category name
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Seasonal specials" required minLength={2} />
+      </label>
+      <button type="submit" disabled={busy}>
+        Add category
+      </button>
+    </form>
+  );
+}
+
 function MenuForm({ categories, onSave }: { categories: { id: string; label: string }[]; onSave: (body: Record<string, unknown>) => Promise<void> }) {
   return (
     <form
-      className="composer"
+      className="composer composer--menu-add"
       onSubmit={async (event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -984,7 +1031,7 @@ function MenuForm({ categories, onSave }: { categories: { id: string; label: str
 function MenuRow({ item, categories, onChange, onReorder, onDelete }: { item: MenuRecord; categories: { id: string; label: string }[]; onChange: (body: Record<string, unknown>) => Promise<void>; onReorder: (direction: 'up' | 'down') => Promise<void>; onDelete: () => Promise<void> }) {
   return (
     <form
-      className="row"
+      className="row row--menu-card"
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -1000,38 +1047,39 @@ function MenuRow({ item, categories, onChange, onReorder, onDelete }: { item: Me
         });
       }}
     >
-      <div className="field">
-        <label>Name</label>
-        <input name="name" defaultValue={item.name} />
+      <div className="row--menu-card__primary">
+        <div className="field">
+          <label>Name</label>
+          <input name="name" defaultValue={item.name} />
+        </div>
+        <div className="field">
+          <label>Category</label>
+          <select name="category" defaultValue={item.category}>{categories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}</select>
+        </div>
       </div>
       <div className="field">
-        <label>Category</label>
-        <select name="category" defaultValue={item.category}>{categories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}</select>
-      </div>
-      <div className="field field--wide">
         <label>Description</label>
         <input name="description" defaultValue={item.description} />
       </div>
-      <div className="tag-row field--wide">
-        <label><input type="checkbox" name="VEG" defaultChecked={item.tags.includes('VEG')} /> Vegetarian</label>
+      <div className="tag-row tag-row--compact">
+        <label><input type="checkbox" name="VEG" defaultChecked={item.tags.includes('VEG')} /> Veg</label>
         <label><input type="checkbox" name="VEGAN" defaultChecked={item.tags.includes('VEGAN')} /> Vegan</label>
         <label><input type="checkbox" name="GF" defaultChecked={item.tags.includes('GF')} /> Gluten</label>
         <label><input type="checkbox" name="NUTS" defaultChecked={item.tags.includes('NUTS')} /> Nuts</label>
         <label><input type="checkbox" name="SPICY" defaultChecked={item.tags.includes('SPICY')} /> Spicy</label>
       </div>
-      <div className="field">
-        <label>Price</label>
-        <input name="price" type="number" step="0.1" min="0" defaultValue={item.price} />
+      <div className="row--menu-card__meta">
+        <div className="field">
+          <label>Price (EUR)</label>
+          <input name="price" type="number" step="0.1" min="0" defaultValue={item.price} />
+        </div>
+        <label className="row--menu-card__visible">
+          <input type="checkbox" name="available" defaultChecked={item.available} />
+          <span>Visible on menu</span>
+        </label>
       </div>
-      <div className="field">
-        <label>Shown</label>
-        <label className="tag-row"><input type="checkbox" name="available" defaultChecked={item.available} /> Visible on menu</label>
-      </div>
-      <div className="field">
-        <label>Listed as</label>
-        <span>{formatPrice(item.price)}</span>
-      </div>
-      <div className="row__actions">
+      <p className="row--menu-card__listed">{formatPrice(item.price)} on site</p>
+      <div className="row__actions row__actions--menu">
         <button type="button" className="is-muted" onClick={() => onReorder('up')}>Move up</button>
         <button type="button" className="is-muted" onClick={() => onReorder('down')}>Move down</button>
         <button type="submit">Save</button>

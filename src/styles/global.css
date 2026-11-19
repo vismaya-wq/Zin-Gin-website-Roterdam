@@ -248,8 +248,8 @@ textarea {
 .line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.06em;
 }
 .line > span {
   display: block;

@@ -1,9 +1,11 @@
 ---
 import { IMAGES } from '../data/images';
 import BrandDoodles from './BrandDoodles.astro';
+import HeroEventTicker from './HeroEventTicker.astro';
 ---
 
 <section class="hero on-dark" data-surface="dark" aria-labelledby="hero-title">
+  <HeroEventTicker />
   <BrandDoodles />
   <div class="hero__media media" aria-hidden="true">
     <img
@@ -101,15 +103,19 @@ import BrandDoodles from './BrandDoodles.astro';
     color: var(--ivory);
   }
   .hero__title {
-    font-size: clamp(2.9rem, 6.8vw, 6.55rem);
-    font-weight: 700;
-    line-height: 1.05;
-    max-width: 14ch;
+    font-size: clamp(3rem, 7.4vw, 7rem);
+    font-weight: 800;
+    line-height: 1.06;
+    max-width: 15ch;
     text-shadow: 0 2px 40px rgba(0, 0, 0, 0.35);
+  }
+  .hero__title .line {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.06em;
   }
   .hero__title em {
     font-style: italic;
-    font-weight: 700;
+    font-weight: 800;
     color: #efe3cf;
   }
   .hero__foot {

@@ -10,7 +10,7 @@ const posts = [
   { image: IMAGES.vegPulao, alt: 'Rice' },
   { image: IMAGES.cocktailDark, alt: 'Cocktail at the bar' },
 ];
-const loop = [...posts, ...posts];
+const featured = posts.slice(0, 3);
 ---
 
 <section class="ig section" data-surface="light" aria-labelledby="ig-title">
@@ -23,12 +23,12 @@ const loop = [...posts, ...posts];
       {SITE.instagramHandle} <span class="arrow arrow--diag">↗</span>
     </a>
   </div>
-  <div class="ig__rail" data-reveal="fade">
-    <div class="ig__track">
+  <div class="container">
+    <div class="ig__grid" data-reveal="fade">
       {
-        loop.map((post) => (
-          <a href={SITE.instagram} target="_blank" rel="noopener">
-            <img src={photo(post.image, 480)} alt={post.alt} width={320} height={400} loading="lazy" decoding="async" />
+        featured.map((post) => (
+          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">
+            <img src={photo(post.image, 640)} alt={post.alt} width={400} height={400} loading="lazy" decoding="async" />
           </a>
         ))
       }
@@ -52,24 +52,28 @@ const loop = [...posts, ...posts];
     font-size: 0.92rem;
     letter-spacing: 0.06em;
   }
-  .ig__rail { overflow: hidden; }
-  .ig__track {
-    display: flex;
-    gap: 0.8rem;
-    width: max-content;
-    animation: ig-move 42s linear infinite;
+  .ig__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
   }
-  .ig__track a {
+  .ig__grid a {
     display: block;
-    width: min(280px, 70vw);
-    height: 220px;
+    aspect-ratio: 4 / 5;
     border-radius: 16px;
     overflow: hidden;
   }
-  .ig__track img { width: 100%; height: 100%; object-fit: cover; }
-  @keyframes ig-move { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) {
-    .ig__track { animation: none; flex-wrap: wrap; width: auto; padding-inline: var(--gutter); }
+  .ig__grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 640px) {
+    .ig__grid {
+      grid-template-columns: 1fr;
+      max-width: 18rem;
+    }
   }
   @media (max-width: 520px) {
     .ig__follow {

@@ -260,16 +260,9 @@ function initHorizontal(mm: gsap.MatchMedia) {
 function initNav() {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (!nav) return;
-  const autoHide = document.body.dataset.page !== 'menu';
-  let lastY = window.scrollY;
   const update = () => {
-    const y = window.scrollY;
-    nav.classList.toggle('is-scrolled', y > 40);
-    if (autoHide) {
-      if (y > 420 && y > lastY + 4 && !nav.classList.contains('is-open')) nav.classList.add('is-hidden');
-      if (y < lastY - 4 || y < 420) nav.classList.remove('is-hidden');
-    }
-    lastY = y;
+    nav.classList.add('is-scrolled');
+    nav.classList.remove('is-hidden');
   };
   update();
   window.addEventListener('scroll', update, { passive: true });

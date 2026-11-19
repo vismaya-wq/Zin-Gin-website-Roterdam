@@ -1,0 +1,90 @@
+---
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label = '10% off', class: className = '' } = Astro.props;
+---
+
+<div class:list={['coupon-tag', className]} role="img" aria-label={label}>
+  <div class="coupon-tag__ticket">
+    <div class="coupon-tag__body">
+      <p class="coupon-tag__label">{label}</p>
+    </div>
+    <div class="coupon-tag__stub" aria-hidden="true">
+      <span class="coupon-tag__stub-line" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .coupon-tag {
+    display: inline-block;
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+  }
+
+  .coupon-tag__ticket {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-width: 126px;
+    border-radius: 11px;
+    background: #f0c84a;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+  }
+  .coupon-tag__ticket::before,
+  .coupon-tag__ticket::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--coupon-notch-bg, var(--cream));
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+  .coupon-tag__ticket::before {
+    left: -5.5px;
+  }
+  .coupon-tag__ticket::after {
+    right: 30px;
+  }
+
+  .coupon-tag__body {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    padding: 0.5rem 0.65rem 0.5rem 0.75rem;
+    min-height: 38px;
+  }
+
+  .coupon-tag__label {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #12141f;
+    text-transform: lowercase;
+  }
+
+  .coupon-tag__stub {
+    position: relative;
+    width: 30px;
+    flex-shrink: 0;
+    background: #e8bc3f;
+    border-radius: 0 11px 11px 0;
+  }
+  .coupon-tag__stub-line {
+    position: absolute;
+    left: 5px;
+    top: 14%;
+    bottom: 14%;
+    border-left: 2px dotted rgba(18, 20, 31, 0.32);
+  }
+</style>

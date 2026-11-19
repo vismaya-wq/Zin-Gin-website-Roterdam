@@ -1,0 +1,188 @@
+---
+interface Props {
+  label?: string;
+  size?: 'compact' | 'default';
+  class?: string;
+}
+
+const { label = '10% off', size = 'default', class: className = '' } = Astro.props;
+const compact = size === 'compact';
+---
+
+<div
+  class:list={['coupon-stack', compact && 'coupon-stack--compact', className]}
+  role="img"
+  aria-label={label}
+>
+  <div class="coupon-stack__layer coupon-stack__layer--back" aria-hidden="true">
+    <div class="coupon-ticket coupon-ticket--ghost">
+      <p class="coupon-ticket__label">{label}</p>
+    </div>
+  </div>
+  <div class="coupon-stack__layer coupon-stack__layer--mid" aria-hidden="true">
+    <div class="coupon-ticket coupon-ticket--ghost coupon-ticket--ghost-2">
+      <p class="coupon-ticket__label">{label}</p>
+    </div>
+  </div>
+  <div class="coupon-stack__layer coupon-stack__layer--front">
+    <div class="coupon-ticket coupon-ticket--hero">
+      <div class="coupon-ticket__body">
+        <p class="coupon-ticket__label coupon-ticket__label--hero">{label}</p>
+      </div>
+      <div class="coupon-ticket__stub" aria-hidden="true">
+        <span class="coupon-ticket__stub-line" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .coupon-stack {
+    position: relative;
+    width: min(100%, 220px);
+    height: 88px;
+    margin-inline: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+  .coupon-stack--compact {
+    width: min(100%, 188px);
+    height: 76px;
+  }
+
+  .coupon-stack__layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .coupon-stack__layer--back {
+    transform: rotate(-14deg) translate(-18%, -8%);
+    opacity: 0.45;
+    z-index: 0;
+  }
+  .coupon-stack__layer--mid {
+    transform: rotate(8deg) translate(14%, 6%);
+    opacity: 0.55;
+    z-index: 1;
+  }
+  .coupon-stack__layer--front {
+    z-index: 2;
+    transform: rotate(-6deg);
+    filter: drop-shadow(0 14px 28px rgba(8, 20, 48, 0.35));
+  }
+  .coupon-stack--compact .coupon-stack__layer--back {
+    transform: rotate(-12deg) translate(-16%, -6%);
+  }
+  .coupon-stack--compact .coupon-stack__layer--mid {
+    transform: rotate(10deg) translate(12%, 8%);
+  }
+  .coupon-stack--compact .coupon-stack__layer--front {
+    transform: rotate(-5deg);
+  }
+
+  .coupon-ticket {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-width: 168px;
+    border-radius: 14px;
+    overflow: visible;
+  }
+  .coupon-stack--compact .coupon-ticket {
+    min-width: 148px;
+    border-radius: 12px;
+  }
+
+  .coupon-ticket--ghost {
+    background: linear-gradient(135deg, #4b4fd4 0%, #6366d8 48%, #3d42b8 100%);
+    padding: 0.85rem 1.35rem;
+    box-shadow: 0 8px 24px rgba(30, 35, 120, 0.25);
+  }
+  .coupon-ticket--ghost-2 {
+    background: linear-gradient(135deg, #5a5ed6 0%, #7276e4 100%);
+  }
+  .coupon-ticket--ghost .coupon-ticket__label {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #f2d56b;
+    text-transform: lowercase;
+  }
+  .coupon-stack--compact .coupon-ticket--ghost .coupon-ticket__label {
+    font-size: 0.92rem;
+  }
+
+  .coupon-ticket--hero {
+    background: #f0c84a;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+  }
+  .coupon-ticket--hero::before,
+  .coupon-ticket--hero::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--coupon-notch-bg, #142454);
+    transform: translateY(-50%);
+    z-index: 3;
+  }
+  .coupon-ticket--hero::before {
+    left: -7px;
+  }
+  .coupon-ticket--hero::after {
+    right: 42px;
+  }
+  .coupon-stack--compact .coupon-ticket--hero::after {
+    right: 36px;
+  }
+
+  .coupon-ticket__body {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    padding: 0.75rem 1rem 0.75rem 1.15rem;
+    min-height: 52px;
+  }
+  .coupon-stack--compact .coupon-ticket__body {
+    min-height: 46px;
+    padding: 0.65rem 0.85rem 0.65rem 1rem;
+  }
+
+  .coupon-ticket__label--hero {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(1.35rem, 4vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #12141f;
+    text-transform: lowercase;
+  }
+  .coupon-stack--compact .coupon-ticket__label--hero {
+    font-size: 1.28rem;
+  }
+
+  .coupon-ticket__stub {
+    position: relative;
+    width: 44px;
+    flex-shrink: 0;
+    background: #e8bc3f;
+    border-radius: 0 14px 14px 0;
+  }
+  .coupon-stack--compact .coupon-ticket__stub {
+    width: 36px;
+    border-radius: 0 12px 12px 0;
+  }
+  .coupon-ticket__stub-line {
+    position: absolute;
+    left: 6px;
+    top: 12%;
+    bottom: 12%;
+    border-left: 2px dotted rgba(18, 20, 31, 0.35);
+  }
+</style>

@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { getPublicBook } from './db';
 import { formatPrice, type DietaryTag } from '../data/menu';
-import { drawDietaryIcons } from '../lib/dietary-pdf';
+import { drawDietaryIcons, loadDietaryIconImages } from '../lib/dietary-pdf';
 
 const petrol = rgb(6 / 255, 76 / 255, 79 / 255);
 const terra = rgb(199 / 255, 101 / 255, 60 / 255);
@@ -37,6 +37,7 @@ export async function buildMenuPdf(pages = getPublicBook()) {
   const serifBold = await doc.embedFont(StandardFonts.TimesRomanBold);
   const sans = await doc.embedFont(StandardFonts.Helvetica);
   const sansBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const dietaryIcons = await loadDietaryIconImages(doc);
 
   let page = doc.addPage([PAGE_W, PAGE_H]);
   let y = PAGE_H - 36;
@@ -103,7 +104,7 @@ export async function buildMenuPdf(pages = getPublicBook()) {
         if (tags.length) {
           const nameWidth = serifBold.widthOfTextAtSize(item.name, 11);
           const iconX = Math.min(LEFT + nameWidth + 6, RIGHT - priceWidth - 70);
-          drawDietaryIcons(page, iconX, y - 1, tags);
+          drawDietaryIcons(page, iconX, y - 1, tags, dietaryIcons);
         }
         y -= 12;
         for (const line of description) {

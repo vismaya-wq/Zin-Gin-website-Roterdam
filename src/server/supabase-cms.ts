@@ -256,6 +256,16 @@ export async function sbActOnReservation(
     console.error('sbActOnReservation', error);
     return { error: error.message || 'Could not update that booking.' };
   }
+
+  const { data: updated } = await supabase.from('reservations').select('*').eq('id', reservationId).maybeSingle();
+  if (updated) {
+    const mapped = mapReservation(updated as DbReservation);
+    const { emailReservationUpdate } = await import('./reservation-mail');
+    if (action === 'confirm') await emailReservationUpdate(mapped, 'confirmed');
+    else if (action === 'decline') await emailReservationUpdate(mapped, 'declined');
+    else if (action === 'cancel') await emailReservationUpdate(mapped, 'cancelled');
+    else if (action === 'suggest-time' || action === 'suggest-seating') await emailReservationUpdate(mapped, 'modified');
+  }
   return { ok: true };
 }
 

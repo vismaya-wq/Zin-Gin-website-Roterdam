@@ -2,7 +2,7 @@ import { STORY_CHAPTERS } from '../data/story';
 
 const STANZAS = [
   [
-    'Our journey began just three years ago, in November 2023, with a humble 6-seater Tapri—a street-side food stall nestled in the vibrant center of Rotterdam.',
+    'In November 2023, with a humble 6-seater Tapri—a street-side food stall nestled in the vibrant center of Rotterdam.',
     'Back then, it was all about the quick, comforting rhythm of the streets: serving up hot chai and authentic, flavor-packed bites to guests who crowded around our tiny 45-square-meter space.',
     'Driven by the incredible love from our community, we expanded into the shop next door within just nine months, growing into a bustling 40-seater that became a local favorite for honest comfort food.',
   ],

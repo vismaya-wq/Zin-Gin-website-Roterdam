@@ -409,6 +409,11 @@
   background: #8f3f24;
   color: var(--white);
 }
+.row button.is-muted {
+  background: var(--cream);
+  color: var(--petrol);
+  box-shadow: inset 0 0 0 1px rgba(6, 76, 79, 0.18);
+}
 
 .actions select,
 .composer input,
@@ -2006,19 +2011,98 @@
   gap: 1rem;
 }
 
+.desk__list--menu-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+}
+
 .desk__list--gallery-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.1rem;
 }
 
 @media (min-width: 1180px) {
+  .desk__list--menu-grid,
   .desk__list--gallery-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
+  .desk__list--menu-grid,
   .desk__list--gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.row--menu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: stretch;
+  padding: 1rem;
+  margin-bottom: 0;
+  height: 100%;
+}
+.row--menu-card__primary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+.row--menu-card__meta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+.row--menu-card__visible {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--petrol);
+  cursor: pointer;
+}
+.row--menu-card__listed {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.tag-row--compact {
+  gap: 0.45rem 0.65rem;
+}
+.tag-row--compact label {
+  font-size: 0.76rem;
+}
+.row__actions--menu {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(6, 76, 79, 0.08);
+}
+.row__actions--menu button {
+  flex: 1 1 calc(50% - 0.2rem);
+  min-width: 0;
+  border-radius: 8px;
+}
+.composer--menu-add button {
+  border-radius: 8px;
+}
+.composer--menu-add .tag-row label {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .row--menu-card__primary {
+    grid-template-columns: 1fr;
+  }
+  .row--menu-card__meta {
     grid-template-columns: 1fr;
   }
 }

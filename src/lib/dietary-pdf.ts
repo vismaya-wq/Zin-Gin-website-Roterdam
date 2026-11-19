@@ -1,52 +1,47 @@
-import { rgb, type PDFPage } from 'pdf-lib';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { PDFDocument, PDFImage, PDFPage } from 'pdf-lib';
 import type { DietaryTag } from '../data/menu';
+import { DIETARY_ICONS } from './dietary-icons';
 
-const leaf = rgb(61 / 255, 143 / 255, 94 / 255);
-const gf = rgb(199 / 255, 101 / 255, 60 / 255);
+const ICON_SIZE = 8;
+const ICON_GAP = 2.5;
 
-function drawLeaf(page: PDFPage, x: number, y: number) {
-  page.drawEllipse({ x: x + 4, y: y + 3, xScale: 4, yScale: 5, color: leaf, borderWidth: 0 });
-  page.drawLine({ start: { x: x + 4, y: y - 1 }, end: { x: x + 4, y: y + 7 }, thickness: 0.8, color: leaf });
+export async function loadDietaryIconImages(doc: PDFDocument) {
+  const publicRoot = path.join(process.cwd(), 'public');
+  const entries = await Promise.all(
+    (Object.keys(DIETARY_ICONS) as DietaryTag[]).map(async (tag) => {
+      const rel = DIETARY_ICONS[tag].replace(/^\//, '');
+      const bytes = fs.readFileSync(path.join(publicRoot, rel));
+      const image = await doc.embedPng(bytes);
+      return [tag, image] as const;
+    }),
+  );
+  return Object.fromEntries(entries) as Record<DietaryTag, PDFImage>;
 }
 
-function drawGlutenFree(page: PDFPage, x: number, y: number) {
-  page.drawCircle({ x: x + 4, y: y + 3, size: 4, borderColor: gf, borderWidth: 0.8 });
-  page.drawLine({ start: { x: x + 1.5, y: y + 0.5 }, end: { x: x + 6.5, y: y + 5.5 }, thickness: 0.7, color: gf });
-  page.drawLine({ start: { x: x + 6.5, y: y + 0.5 }, end: { x: x + 1.5, y: y + 5.5 }, thickness: 0.7, color: gf });
-}
-
-export function drawDietaryIcons(page: PDFPage, x: number, y: number, tags: DietaryTag[]) {
-  const unique = [...new Set(tags)];
+export function drawDietaryIcons(
+  page: PDFPage,
+  x: number,
+  y: number,
+  tags: DietaryTag[],
+  images: Record<DietaryTag, PDFImage>,
+) {
   let cursor = x;
-  for (const tag of unique) {
-    if (tag === 'VEG' || tag === 'VEGAN') {
-      drawLeaf(page, cursor, y);
-      cursor += 11;
-    }
-    if (tag === 'GF') {
-      drawGlutenFree(page, cursor, y);
-      cursor += 11;
-    }
-    if (tag === 'SPICY') {
-      page.drawCircle({ x: cursor + 4, y: y + 3, size: 3, color: rgb(199 / 255, 101 / 255, 60 / 255) });
-      cursor += 11;
-    }
-    if (tag === 'NUTS') {
-      page.drawEllipse({ x: cursor + 4, y: y + 3, xScale: 3.5, yScale: 4, borderColor: gf, borderWidth: 0.7 });
-      cursor += 11;
-    }
+  for (const tag of [...new Set(tags)]) {
+    page.drawImage(images[tag], {
+      x: cursor,
+      y: y - 1,
+      width: ICON_SIZE,
+      height: ICON_SIZE,
+    });
+    cursor += ICON_SIZE + ICON_GAP;
   }
   return cursor;
 }
 
 export function dietaryIconWidth(tags: DietaryTag[]) {
   const unique = [...new Set(tags)];
-  let w = 0;
-  for (const tag of unique) {
-    if (tag === 'VEG' || tag === 'VEGAN') w += 11;
-    if (tag === 'GF') w += 11;
-    if (tag === 'SPICY') w += 11;
-    if (tag === 'NUTS') w += 11;
-  }
-  return w;
+  if (!unique.length) return 0;
+  return unique.length * ICON_SIZE + (unique.length - 1) * ICON_GAP;
 }

@@ -19,12 +19,12 @@ import BrandDoodles from './BrandDoodles.astro';
   <div class="closing__shade" aria-hidden="true"></div>
 
   <div class="container container--sym closing__inner">
-    <h2 id="closing-title" class="display" data-reveal="lines">
+    <h2 id="closing-title" class="display closing__title" data-reveal="lines">
       <span class="line"><span>Make it a gathering</span></span>
-      <span class="line"><span><em>worth remembering.</em></span></span>
+      <span class="line"><span>worth <em>remembering.</em></span></span>
     </h2>
     <p class="closing__copy" data-reveal="fade">
-      From intimate celebrations to group gatherings and catering, bring your people together over authentic Indian flavours, botanical drinks and good company at Zin &amp; Gin.
+      From intimate celebrations to group gatherings and catering — bring your people together over authentic Indian flavours, botanical drinks and good company at Zin &amp; Gin.
     </p>
     <div class="closing__cta" data-reveal="fade">
       <a class="btn btn--light" href={SITE.whatsappEvents} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp <span class="arrow arrow--diag">↗</span></a>
@@ -56,12 +56,24 @@ import BrandDoodles from './BrandDoodles.astro';
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 3rem;
+    gap: clamp(1.75rem, 4vw, 2.5rem);
     text-align: center;
     padding-block: var(--section-y);
   }
+  .closing__title {
+    max-width: min(100%, 11.5em);
+    font-size: clamp(2.75rem, 6.8vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+  }
+  .closing__title .line {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.06em;
+  }
   .closing__inner .display em {
-    color: #efe3cf;
+    font-style: italic;
+    color: #f3ebdd;
   }
   .closing__cta {
     display: grid;
@@ -69,11 +81,18 @@ import BrandDoodles from './BrandDoodles.astro';
     gap: 1.5rem;
   }
   .closing__copy {
-    max-width: 38rem;
+    max-width: 36rem;
     margin: 0;
-    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-    line-height: 1.6;
-    color: var(--on-dark-soft);
+    padding: clamp(1rem, 2.5vw, 1.15rem) clamp(1.15rem, 3vw, 1.65rem);
+    border-radius: 16px;
+    background: rgba(6, 38, 40, 0.72);
+    border: 1px solid rgba(243, 235, 221, 0.1);
+    font-family: var(--sans);
+    font-size: clamp(0.98rem, 1.25vw, 1.1rem);
+    font-weight: 500;
+    line-height: 1.7;
+    color: rgba(243, 235, 221, 0.92);
+    text-wrap: pretty;
   }
   .closing__cta p {
     margin: 0;

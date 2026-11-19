@@ -65,18 +65,21 @@ body:has(.nav.is-open) .fcta {
 }
 .fcta__off {
   display: block;
-  margin-top: 0.1rem;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  margin-top: 0.15rem;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
-  color: var(--terra);
+  color: #a84f2a;
+}
+.fcta--on-dark .fcta__off {
+  color: #e8a87c;
 }
 @media (max-width: 767px) {
   .fcta__off {
-    font-size: 0.82rem;
-    letter-spacing: 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
   }
   .fcta__order {
     font-size: 0.72rem;

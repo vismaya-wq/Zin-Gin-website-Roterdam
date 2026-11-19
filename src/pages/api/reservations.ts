@@ -25,6 +25,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if ('error' in result && result.error) return json({ error: result.error }, 400);
   const reservation = result.reservation;
   if (!reservation) return json({ ok: true });
+  const { emailReservationPendingAck } = await import('../../server/reservation-mail');
+  void emailReservationPendingAck(reservation);
   return json({
     ok: true,
     reservation: {

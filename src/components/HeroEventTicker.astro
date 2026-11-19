@@ -1,0 +1,83 @@
+---
+/** Links to What's On when a published event exists (client-updated label). */
+---
+
+<a id="hero-event-ticker" class="hero-ticker" href="/#whats-on" data-hero-ticker hidden>
+  <span class="hero-ticker__dot" aria-hidden="true"></span>
+  <span class="hero-ticker__text" data-hero-ticker-text>Next event loading…</span>
+</a>
+
+<script>
+  const ticker = document.querySelector<HTMLAnchorElement>('[data-hero-ticker]');
+  const label = document.querySelector<HTMLElement>('[data-hero-ticker-text]');
+  if (ticker && label) {
+    fetch('/api/events')
+      .then((res) => res.json())
+      .then((data) => {
+        const events = (data.events || []).filter((e: { status?: string }) => e.status === 'published');
+        if (!events.length) return;
+        const next = events.sort((a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date))[0];
+        label.textContent = next.name ? `Next: ${next.name}` : 'New event published — see What’s on';
+        ticker.hidden = false;
+      })
+      .catch(() => {
+        label.textContent = 'See what’s on at Zin & Gin';
+        ticker.hidden = false;
+      });
+  }
+</script>
+
+<style>
+  .hero-ticker {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--nav-h) + 0.75rem);
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(92vw, 26rem);
+    padding: 0.45rem 1rem 0.45rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(251, 248, 241, 0.92);
+    border: 1px solid rgba(199, 101, 60, 0.35);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    color: var(--petrol);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    transition: transform 0.35s var(--ease-out), border-color 0.35s;
+  }
+  .hero-ticker:hover {
+    transform: translateX(-50%) translateY(-2px);
+    border-color: var(--terra);
+  }
+  .hero-ticker[hidden] {
+    display: none !important;
+  }
+  .hero-ticker__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--terra);
+    box-shadow: 0 0 0 0 rgba(199, 101, 60, 0.5);
+    animation: hero-ticker-pulse 2.2s infinite;
+  }
+  @keyframes hero-ticker-pulse {
+    70% {
+      box-shadow: 0 0 0 10px rgba(199, 101, 60, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(199, 101, 60, 0);
+    }
+  }
+  .hero-ticker__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

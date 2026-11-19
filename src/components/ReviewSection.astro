@@ -13,12 +13,11 @@ const quotes = [
   <CornerOutlinePlates />
   <div class="container reviews__grid">
     <div class="reviews__score">
-      <p class="eyebrow eyebrow--terra" data-reveal="fade">Google reviews</p>
       <p class="reviews__num" data-reveal="lines" aria-label={`Rated ${SITE.rating} out of 5`}>
         <span class="line"><span>{SITE.rating.toFixed(1)}</span></span>
       </p>
       <p class="reviews__stars" aria-hidden="true" data-reveal="fade">★★★★★</p>
-      <p class="reviews__count" data-reveal="fade"><strong>{SITE.reviewCount}</strong> Google reviews</p>
+      <p class="reviews__count" data-reveal="fade"><strong>{SITE.reviewCount}</strong> guest ratings on Google</p>
     </div>
 
     <div class="reviews__body">
@@ -35,15 +34,15 @@ const quotes = [
                 <p>“{quote}”</p>
               </blockquote>
               <span class="quotes__meta">
-                <span aria-hidden="true">★★★★★</span> Google review
+                <span aria-hidden="true">★★★★★</span> Verified guest
               </span>
             </li>
           ))
         }
       </ul>
 
-      <a class="btn reviews__cta" href={SITE.reviewsUrl} target="_blank" rel="noopener" data-reveal="fade">
-        Read Our Reviews <span class="arrow arrow--diag">↗</span>
+      <a class="btn reviews__cta" href={SITE.reviewsUrl} target="_blank" rel="noopener noreferrer" data-reveal="fade">
+        Read live Google reviews <span class="arrow arrow--diag">↗</span>
       </a>
     </div>
   </div>
