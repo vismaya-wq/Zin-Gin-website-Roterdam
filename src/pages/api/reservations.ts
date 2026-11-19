@@ -42,9 +42,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     emailSent: mail?.guest === 'ok',
     emailNote:
       mail?.guest === 'skipped'
-        ? 'Booking saved. Email was not sent — Resend is not configured on the server yet.'
+        ? 'Booking saved. Email was not sent — add Gmail SMTP or Resend in Netlify (see docs/EMAIL-SETUP.md).'
         : mail?.guest === 'error'
-          ? 'Booking saved. We could not send the confirmation email — check Resend domain settings.'
+          ? 'Booking saved. We could not send the confirmation email — check SMTP or Resend settings.'
           : undefined,
   });
 };
