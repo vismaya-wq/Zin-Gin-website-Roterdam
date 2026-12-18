@@ -2,15 +2,15 @@
 import { IMAGES, photo } from '../data/images';
 import { SITE } from '../data/site';
 
-const posts = [
-  { image: IMAGES.masalaDosa, alt: 'Masala dosa' },
-  { image: IMAGES.paneerTikka, alt: 'Paneer tikka' },
-  { image: IMAGES.chaat, alt: 'Chaat' },
-  { image: IMAGES.samosa, alt: 'Samosas' },
-  { image: IMAGES.vegPulao, alt: 'Rice' },
-  { image: IMAGES.cocktailDark, alt: 'Cocktail at the bar' },
+const fallbackPosts = [
+  { image: IMAGES.masalaDosa, alt: 'Masala dosa', permalink: SITE.instagram },
+  { image: IMAGES.paneerTikka, alt: 'Paneer tikka', permalink: SITE.instagram },
+  { image: IMAGES.chaat, alt: 'Chaat', permalink: SITE.instagram },
+  { image: IMAGES.samosa, alt: 'Samosas', permalink: SITE.instagram },
+  { image: IMAGES.vegPulao, alt: 'Rice', permalink: SITE.instagram },
+  { image: IMAGES.cocktailDark, alt: 'Cocktail at the bar', permalink: SITE.instagram },
 ];
-const featured = posts.slice(0, 3);
+const featured = fallbackPosts.slice(0, 3);
 ---
 
 <section class="ig section" data-surface="light" aria-labelledby="ig-title">
@@ -24,10 +24,10 @@ const featured = posts.slice(0, 3);
     </a>
   </div>
   <div class="container">
-    <div class="ig__grid" data-reveal="fade">
+    <div class="ig__grid" data-reveal="fade" data-ig-grid>
       {
         featured.map((post) => (
-          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">
+          <a href={post.permalink} target="_blank" rel="noopener noreferrer" data-ig-fallback>
             <img src={photo(post.image, 640)} alt={post.alt} width={400} height={400} loading="lazy" decoding="async" />
           </a>
         ))
@@ -35,6 +35,35 @@ const featured = posts.slice(0, 3);
     </div>
   </div>
 </section>
+
+<script>
+  const grid = document.querySelector('[data-ig-grid]');
+  if (grid) {
+    fetch('/api/instagram')
+      .then((r) => r.json())
+      .then((data) => {
+        const posts = data?.posts;
+        if (!Array.isArray(posts) || posts.length < 1) return;
+        grid.innerHTML = '';
+        for (const post of posts.slice(0, 3)) {
+          const link = document.createElement('a');
+          link.href = post.permalink || '#';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          const img = document.createElement('img');
+          img.src = post.imageUrl;
+          img.alt = post.alt || 'Instagram post from Zin & Gin';
+          img.width = 400;
+          img.height = 400;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          link.appendChild(img);
+          grid.appendChild(link);
+        }
+      })
+      .catch(() => {});
+  }
+</script>
 
 <style>
   .ig { background: var(--cream); overflow: hidden; }
